@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#1a1a2e"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Receitas Clube"/>
+  <link rel="manifest" href="manifest.json"/>
+  <title>Receitas do Clube</title>
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1c1f2e;
+      --surface2:  #252840;
+      --border:    #2e3250;
+      --accent:    #e8a030;
+      --accent2:   #c0392b;
+      --text:      #f0f0f0;
+      --muted:     #8a8fa8;
+      --green:     #2ecc71;
+      --radius:    12px;
+      --font-head: 'Georgia', 'Times New Roman', serif;
+      --font-body: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--accent);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .logo span { color: var(--muted); font-size: 0.85rem; display: block; font-family: var(--font-body); letter-spacing: 0; }
+
+    .header-actions { display: flex; gap: 10px; }
+    .btn-icon {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .btn-icon:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+    /* ── PESSOAS CONTROL ── */
+    .pessoas-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .pessoas-label {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .pessoas-control {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .pessoas-control button {
+      background: var(--surface2);
+      border: none;
+      color: var(--text);
+      width: 44px;
+      height: 44px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .pessoas-control button:hover { background: var(--accent); color: #000; }
+    .pessoas-control input {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 1.5rem;
+      font-weight: bold;
+      width: 70px;
+      text-align: center;
+      outline: none;
+      font-family: var(--font-head);
+    }
+    .pessoas-hint { color: var(--muted); font-size: 0.85rem; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 9px 18px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .tab.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+    .tab:hover:not(.active) { border-color: var(--accent); color: var(--text); }
+    .tab-nova {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+    }
+    .tab-nova:hover { border-color: var(--green); color: var(--green); }
+
+    /* ── RECEITA CARD ── */
+    .receita-view { display: none; }
+    .receita-view.active { display: block; }
+
+    .receita-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .receita-titulo {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .receita-titulo small {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: normal;
+      margin-top: 4px;
+    }
+    .btn-print {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-print:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    /* ── INGREDIENTES ── */
+    .ing-list { list-style: none; }
+    .ing-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      gap: 8px;
+    }
+    .ing-list li:last-child { border-bottom: none; }
+    .ing-nome { color: var(--muted); flex: 1; }
+    .ing-qty {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+
+    /* ── PASSOS ── */
+    .passos-list { list-style: none; counter-reset: passo; }
+    .passo {
+      display: flex;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .passo:last-child { border-bottom: none; }
+    .passo-num {
+      counter-increment: passo;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.75rem;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .passo-titulo { font-weight: 600; font-size: 0.9rem; margin-bottom: 3px; }
+    .passo-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+
+    /* ── DICAS ── */
+    .dicas-list { list-style: none; }
+    .dica {
+      display: flex;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 0.87rem;
+      line-height: 1.5;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .dica:last-child { border-bottom: none; }
+    .dica-icon { color: var(--accent); font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── TOTAIS ── */
+    .totais {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .total-item { text-align: center; }
+    .total-val { font-family: var(--font-head); font-size: 1.6rem; color: var(--accent); font-weight: bold; }
+    .total-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ── MODAL NOVA RECEITA ── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+    }
+    .modal h2 {
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-family: var(--font-body);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+
+    .ing-row {
+      display: grid;
+      grid-template-columns: 1fr 100px 80px 36px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .ing-row input { margin: 0; }
+    .btn-rem {
+      background: var(--accent2);
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      width: 36px; height: 36px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn-add-ing {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px;
+      width: 100%;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 4px;
+      transition: all 0.2s;
+    }
+    .btn-add-ing:hover { border-color: var(--green); color: var(--green); }
+
+    .passo-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 36px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-save {
+      background: var(--accent);
+      border: none;
+      color: #000;
+      border-radius: 8px;
+      padding: 10px 24px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .btn-del-receita {
+      background: transparent;
+      border: 1px solid var(--accent2);
+      color: var(--accent2);
+      border-radius: 8px;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .btn-del-receita:hover { background: var(--accent2); color: #fff; }
+
+    /* ── PRINT ── */
+    @media print {
+      header, .pessoas-bar, .tabs, .btn-print, .btn-del-receita { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { background: #f9f9f9; border: 1px solid #ddd; }
+      .card-title { color: #b07000; }
+      .receita-titulo { color: #000; }
+      .ing-qty { color: #b07000; }
+      .passo-num { background: #b07000; }
+      .receita-view { display: block !important; }
+      .receita-view:not(.active) { display: none !important; }
+      .totais { background: #f0f0f0; }
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 16px; }
+    .empty h3 { font-family: var(--font-head); color: var(--text); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    🍽️ Receitas do Clube
+    <span>Calculador de doses por número de pessoas</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="abrirModal()">+ Nova Receita</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Controlo de pessoas -->
+  <div class="pessoas-bar">
+    <span class="pessoas-label">Número de pessoas</span>
+    <div class="pessoas-control">
+      <button onclick="alterarPessoas(-5)">−</button>
+      <input type="number" id="numPessoas" value="10" min="1" max="9999" oninput="recalcular()"/>
+      <button onclick="alterarPessoas(+5)">+</button>
+    </div>
+    <span class="pessoas-hint">Ajusta e todos os ingredientes são recalculados automaticamente</span>
+  </div>
+
+  <!-- Tabs de receitas -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- Conteúdo das receitas -->
+  <div id="receitasContainer"></div>
+
+</div>
+
+<!-- Modal nova/editar receita -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitulo">Nova Receita</h2>
+    <input type="hidden" id="editId"/>
+
+    <div class="form-group">
+      <label>Nome da receita</label>
+      <input type="text" id="fNome" placeholder="ex: Cozido à Portuguesa"/>
+    </div>
+    <div class="form-group">
+      <label>Descrição curta</label>
+      <input type="text" id="fDesc" placeholder="ex: Prato tradicional rico e reconfortante"/>
+    </div>
+    <div class="form-group">
+      <label>Doses base (para quantas pessoas são as quantidades abaixo?)</label>
+      <input type="number" id="fDoses" value="4" min="1"/>
+    </div>
+
+    <div class="form-group">
+      <label>Ingredientes</label>
+      <div class="ing-row" style="font-size:0.75rem; color: var(--muted); padding-bottom:4px;">
+        <span>Ingrediente</span><span>Quantidade</span><span>Unidade</span><span></span>
+      </div>
+      <div id="ingsContainer"></div>
+      <button class="btn-add-ing" onclick="addIngRow()">+ Adicionar ingrediente</button>
+    </div>
+
+    <div class="form-group">
+      <label>Passos de preparação</label>
+      <div class="passo-row" style="font-size:0.75rem; color: var(--muted); padding-bottom:4px;">
+        <span>Título do passo</span><span>Descrição</span><span></span>
+      </div>
+      <div id="passosContainer"></div>
+      <button class="btn-add-ing" onclick="addPassoRow()">+ Adicionar passo</button>
+    </div>
+
+    <div class="form-group">
+      <label>Dicas (uma por linha)</label>
+      <textarea id="fDicas" placeholder="ex: Usar sempre coxas e pernas, nunca peito&#10;Fazer na véspera fica ainda melhor"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-save" onclick="guardarReceita()">Guardar Receita</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DADOS INICIAIS ──────────────────────────────────────────────────────────
+const RECEITAS_DEFAULT = [
+  {
+    id: 1,
+    nome: "Arroz Branco Seco",
+    desc: "Arroz perfeito — seco, solto e saboroso — para grandes grupos.",
+    doses: 60,
+    ingredientes: [
+      { nome: "Arroz agulha", qty: 4500, unidade: "g" },
+      { nome: "Água a ferver", qty: 6750, unidade: "ml" },
+      { nome: "Azeite", qty: 180, unidade: "ml" },
+      { nome: "Alho (dentes)", qty: 12, unidade: "" },
+      { nome: "Sal", qty: 5, unidade: "colh. sopa" },
+      { nome: "Folhas de louro", qty: 6, unidade: "" },
+    ],
+    passos: [
+      { titulo: "Lavar o arroz", desc: "Lavar em água fria corrente até sair completamente transparente (3–4 lavagens). Escorrer e repousar 10 min num passador." },
+      { titulo: "Refogar o alho", desc: "Aquecer o azeite em lume médio-alto. Esmagar os dentes de alho com a casca e alourar 1–2 min. Juntar as folhas de louro." },
+      { titulo: "Tostar o arroz", desc: "Juntar o arroz e mexer constantemente 2–3 min até os grãos ficarem translúcidos e levemente tostados. Este passo é o segredo para o arroz ficar solto." },
+      { titulo: "Juntar água e sal", desc: "Adicionar a água já a ferver (nunca fria). Juntar o sal, provar — deve estar salgado como sopa leve. Mexer uma única vez." },
+      { titulo: "Cozedura principal", desc: "Tapar e ferver em lume alto 1–2 min. Reduzir para lume muito baixo e cozinhar 12–14 min SEM levantar a tampa nem mexer." },
+      { titulo: "Repouso", desc: "Apagar o lume. Cobrir a panela com um pano de cozinha dobrado sobre a tampa. Repousar 10 min sem abrir." },
+      { titulo: "Soltar e servir", desc: "Retirar louro e alho. Soltar delicadamente o arroz com um garfo de baixo para cima. Provar e rectificar sal." },
+    ],
+    dicas: [
+      "Dividir em 3 panelas em paralelo (~1,5 kg cada) — nunca cozinhar tudo de uma vez.",
+      "Usar sempre arroz agulha longo. O carolino fica pastoso em grandes quantidades.",
+      "Nunca mexer durante a cozedura — liberta amido e cola os grãos.",
+      "Manter quente: recipientes GN tapados com alumínio em forno a 80°C até 45 min.",
+    ]
+  },
+  {
+    id: 2,
+    nome: "Frango Estufado com Ervilhas",
+    desc: "Estufado tradicional português — molho rico, frango tenro e ervilhas no ponto.",
+    doses: 60,
+    ingredientes: [
+      { nome: "Frango (coxas e pernas)", qty: 18000, unidade: "g" },
+      { nome: "Ervilhas (frescas ou congeladas)", qty: 4500, unidade: "g" },
+      { nome: "Cebola grande", qty: 30, unidade: "" },
+      { nome: "Alho (dentes)", qty: 60, unidade: "" },
+      { nome: "Tomate maduro / polpa", qty: 4500, unidade: "g" },
+      { nome: "Azeite", qty: 1200, unidade: "ml" },
+      { nome: "Vinho branco", qty: 2250, unidade: "ml" },
+      { nome: "Água ou caldo de frango", qty: 3000, unidade: "ml" },
+      { nome: "Folhas de louro", qty: 30, unidade: "" },
+      { nome: "Salsa fresca", qty: 300, unidade: "g" },
+      { nome: "Sal", qty: 15, unidade: "colh. sopa" },
+      { nome: "Colorau (páprica doce)", qty: 15, unidade: "colh. chá" },
+    ],
+    passos: [
+      { titulo: "Temperar o frango", desc: "Temperar com sal, pimenta e colorau. Esfregar bem em todos os pedaços. Marinar mínimo 1 hora — idealmente de véspera." },
+      { titulo: "Selar o frango", desc: "Em azeite bem quente, selar em lotes sem sobrepor até dourar de todos os lados (~4–5 min por lado). Retirar e reservar." },
+      { titulo: "Fazer a base", desc: "No mesmo azeite, refogar a cebola em meias-luas 8–10 min até alourar. Juntar alho picado e louro, mais 2 min. Juntar colorau e mexer rapidamente." },
+      { titulo: "Tomate e vinho", desc: "Adicionar tomate e vinho branco. Deixar o álcool evaporar 3–4 min em lume alto, mexendo." },
+      { titulo: "Estufar lentamente", desc: "Voltar a pôr o frango. Juntar água/caldo — deve cobrir a meio. Tapar e cozinhar em lume baixo 35–40 min, virando a meio." },
+      { titulo: "Juntar ervilhas", desc: "Adicionar as ervilhas directamente (não descongelar). Tapar e cozinhar mais 10–12 min até tenras mas ainda verdes." },
+      { titulo: "Rectificar e servir", desc: "Provar e rectificar sal. Se o molho estiver muito líquido, reduzir 5 min sem tampa. Polvilhar com salsa picada." },
+    ],
+    dicas: [
+      "Usar 4–5 tachos em paralelo (~3,5 kg por tacho) — nunca encher demasiado.",
+      "Selar sempre o frango primeiro — a crosta dourada é a base de todo o sabor.",
+      "Lume baixo e paciência — o estufado não pode ferver em lume alto.",
+      "Ervilhas sempre no final — adicionadas cedo ficam amarelas e farinhentas.",
+      "Fazer na véspera: fica muito melhor no dia seguinte. Aquecer devagar no dia do evento.",
+    ]
+  }
+];
+
+// ── ESTADO ──────────────────────────────────────────────────────────────────
+let receitas = [];
+let receitaActiva = 0;
+
+function carregar() {
+  const saved = localStorage.getItem('receitas_clube');
+  receitas = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(RECEITAS_DEFAULT));
+  if (receitas.length > 0) receitaActiva = receitas[0].id;
+}
+
+function guardar() {
+  localStorage.setItem('receitas_clube', JSON.stringify(receitas));
+}
+
+// ── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  renderTabs();
+  renderReceitas();
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  receitas.forEach(r => {
+    const t = document.createElement('button');
+    t.className = 'tab' + (r.id === receitaActiva ? ' active' : '');
+    t.textContent = r.nome;
+    t.onclick = () => { receitaActiva = r.id; render(); };
+    tabs.appendChild(t);
+  });
+  const nova = document.createElement('button');
+  nova.className = 'tab tab-nova';
+  nova.textContent = '+ Nova Receita';
+  nova.onclick = abrirModal;
+  tabs.appendChild(nova);
+}
+
+function renderReceitas() {
+  const container = document.getElementById('receitasContainer');
+  container.innerHTML = '';
+  if (receitas.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🍳</div><h3>Ainda não há receitas</h3><p>Clica em "+ Nova Receita" para começar.</p></div>`;
+    return;
+  }
+  receitas.forEach(r => {
+    const pessoas = parseInt(document.getElementById('numPessoas').value) || 1;
+    const factor = pessoas / r.doses;
+    const div = document.createElement('div');
+    div.className = 'receita-view' + (r.id === receitaActiva ? ' active' : '');
+
+    // Totais de ingredientes principais (peso total)
+    const totalKg = r.ingredientes
+      .filter(i => i.unidade === 'g')
+      .reduce((s, i) => s + i.qty * factor, 0);
+
+    div.innerHTML = `
+      <div class="receita-header">
+        <div>
+          <div class="receita-titulo">${r.nome}<small>${r.desc}</small></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-del-receita" onclick="editarReceita(${r.id})">✏️ Editar</button>
+          <button class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
+        </div>
+      </div>
+
+      ${totalKg > 0 ? `
+      <div class="totais">
+        <div class="total-item">
+          <div class="total-val">${pessoas}</div>
+          <div class="total-label">Pessoas</div>
+        </div>
+        <div class="total-item">
+          <div class="total-val">${(totalKg/1000).toFixed(1)} kg</div>
+          <div class="total-label">Peso sólidos total</div>
+        </div>
+        <div class="total-item">
+          <div class="total-val">${r.doses}</div>
+          <div class="total-label">Receita base</div>
+        </div>
+        <div class="total-item">
+          <div class="total-val">×${factor.toFixed(2)}</div>
+          <div class="total-label">Factor multiplicador</div>
+        </div>
+      </div>` : ''}
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">🧂 Ingredientes para ${pessoas} pessoas</div>
+          <ul class="ing-list">
+            ${r.ingredientes.map(i => {
+              const val = i.qty * factor;
+              const fmt = formatarQty(val, i.unidade);
+              return `<li><span class="ing-nome">${i.nome}</span><span class="ing-qty">${fmt}</span></li>`;
+            }).join('')}
+          </ul>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-title">👨‍🍳 Preparação</div>
+            <ol class="passos-list">
+              ${r.passos.map(p => `
+                <li class="passo">
+                  <div class="passo-num"></div>
+                  <div>
+                    <div class="passo-titulo">${p.titulo}</div>
+                    <div class="passo-desc">${p.desc}</div>
+                  </div>
+                </li>`).join('')}
+            </ol>
+          </div>
+
+          ${r.dicas.length > 0 ? `
+          <div class="card">
+            <div class="card-title">💡 Dicas para o sucesso</div>
+            <ul class="dicas-list">
+              ${r.dicas.map(d => `<li class="dica"><span class="dica-icon">▸</span>${d}</li>`).join('')}
+            </ul>
+          </div>` : ''}
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function formatarQty(val, unidade) {
+  if (!unidade) {
+    return Math.round(val) + '';
+  }
+  if (unidade === 'g') {
+    if (val >= 1000) return (val/1000).toFixed(2).replace(/\.?0+$/, '') + ' kg';
+    return Math.round(val) + ' g';
+  }
+  if (unidade === 'ml') {
+    if (val >= 1000) return (val/1000).toFixed(2).replace(/\.?0+$/, '') + ' L';
+    return Math.round(val) + ' ml';
+  }
+  return val.toFixed(1).replace(/\.0$/, '') + ' ' + unidade;
+}
+
+// ── PESSOAS ──────────────────────────────────────────────────────────────────
+function alterarPessoas(delta) {
+  const inp = document.getElementById('numPessoas');
+  let val = parseInt(inp.value) + delta;
+  if (val < 1) val = 1;
+  inp.value = val;
+  recalcular();
+}
+
+function recalcular() {
+  renderReceitas();
+}
+
+// ── MODAL ────────────────────────────────────────────────────────────────────
+function abrirModal(id) {
+  document.getElementById('editId').value = '';
+  document.getElementById('modalTitulo').textContent = 'Nova Receita';
+  document.getElementById('fNome').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fDoses').value = 4;
+  document.getElementById('fDicas').value = '';
+  document.getElementById('ingsContainer').innerHTML = '';
+  document.getElementById('passosContainer').innerHTML = '';
+  addIngRow(); addIngRow(); addIngRow();
+  addPassoRow(); addPassoRow();
+  document.getElementById('overlay').classList.add('open');
+}
+
+function editarReceita(id) {
+  const r = receitas.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('editId').value = id;
+  document.getElementById('modalTitulo').textContent = 'Editar Receita';
+  document.getElementById('fNome').value = r.nome;
+  document.getElementById('fDesc').value = r.desc;
+  document.getElementById('fDoses').value = r.doses;
+  document.getElementById('fDicas').value = r.dicas.join('\n');
+  document.getElementById('ingsContainer').innerHTML = '';
+  document.getElementById('passosContainer').innerHTML = '';
+  r.ingredientes.forEach(i => addIngRow(i.nome, i.qty, i.unidade));
+  r.passos.forEach(p => addPassoRow(p.titulo, p.desc));
+  document.getElementById('overlay').classList.add('open');
+}
+
+function fecharModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function addIngRow(nome='', qty='', unidade='') {
+  const div = document.createElement('div');
+  div.className = 'ing-row';
+  div.innerHTML = `
+    <input type="text" placeholder="Nome do ingrediente" value="${nome}"/>
+    <input type="number" placeholder="Qtd" value="${qty}" min="0" step="any"/>
+    <input type="text" placeholder="g / ml / …" value="${unidade}"/>
+    <button class="btn-rem" onclick="this.parentElement.remove()">×</button>
+  `;
+  document.getElementById('ingsContainer').appendChild(div);
+}
+
+function addPassoRow(titulo='', desc='') {
+  const div = document.createElement('div');
+  div.className = 'passo-row';
+  div.innerHTML = `
+    <input type="text" placeholder="Título" value="${titulo}"/>
+    <textarea placeholder="Descrição do passo…" rows="2">${desc}</textarea>
+    <button class="btn-rem" onclick="this.parentElement.remove()">×</button>
+  `;
+  document.getElementById('passosContainer').appendChild(div);
+}
+
+function guardarReceita() {
+  const nome = document.getElementById('fNome').value.trim();
+  if (!nome) { alert('Indica o nome da receita.'); return; }
+  const doses = parseInt(document.getElementById('fDoses').value) || 4;
+
+  const ings = [...document.querySelectorAll('#ingsContainer .ing-row')].map(row => {
+    const inputs = row.querySelectorAll('input');
+    return { nome: inputs[0].value.trim(), qty: parseFloat(inputs[1].value) || 0, unidade: inputs[2].value.trim() };
+  }).filter(i => i.nome);
+
+  const passos = [...document.querySelectorAll('#passosContainer .passo-row')].map(row => {
+    return { titulo: row.querySelector('input').value.trim(), desc: row.querySelector('textarea').value.trim() };
+  }).filter(p => p.titulo);
+
+  const dicas = document.getElementById('fDicas').value.split('\n').map(d=>d.trim()).filter(Boolean);
+
+  const editId = document.getElementById('editId').value;
+  if (editId) {
+    const idx = receitas.findIndex(r => r.id == editId);
+    receitas[idx] = { id: parseInt(editId), nome, desc: document.getElementById('fDesc').value.trim(), doses, ingredientes: ings, passos, dicas };
+    receitaActiva = parseInt(editId);
+  } else {
+    const newId = Date.now();
+    receitas.push({ id: newId, nome, desc: document.getElementById('fDesc').value.trim(), doses, ingredientes: ings, passos, dicas });
+    receitaActiva = newId;
+  }
+
+  guardar();
+  fecharModal();
+  render();
+}
+
+// Fechar overlay ao clicar fora
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) fecharModal();
+});
+
+// ── INIT ────────────────────────────────────────────────────────────────────
+carregar();
+render();
+
+// Registar Service Worker para PWA offline
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
