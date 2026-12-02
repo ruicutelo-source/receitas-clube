@@ -290,18 +290,18 @@
       z-index: 200;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 2vh 2vw;
     }
     .overlay.open { display: flex; }
     .modal {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
+      width: 96vw;
+      max-width: 1100px;
+      max-height: 96vh;
       overflow-y: auto;
-      padding: 28px;
+      padding: 28px 32px;
     }
     .modal h2 {
       font-family: var(--font-head);
@@ -324,8 +324,9 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       color: var(--text);
-      padding: 10px 14px;
-      font-size: 0.9rem;
+      padding: 12px 14px;
+      min-height: 46px;
+      font-size: 1rem;
       font-family: var(--font-body);
       outline: none;
       transition: border-color 0.2s;
@@ -337,7 +338,7 @@
 
     .ing-row {
       display: grid;
-      grid-template-columns: 1fr 100px 80px 36px;
+      grid-template-columns: 1fr 130px 150px 46px;
       gap: 8px;
       margin-bottom: 8px;
       align-items: center;
@@ -348,9 +349,9 @@
       border: none;
       color: #fff;
       border-radius: 6px;
-      width: 36px; height: 36px;
+      width: 46px; height: 46px;
       cursor: pointer;
-      font-size: 1rem;
+      font-size: 1.2rem;
     }
     .btn-add-ing {
       background: transparent;
@@ -368,7 +369,7 @@
 
     .passo-row {
       display: grid;
-      grid-template-columns: 120px 1fr 36px;
+      grid-template-columns: 200px 1fr 46px;
       gap: 8px;
       margin-bottom: 8px;
       align-items: flex-start;
@@ -410,9 +411,103 @@
     }
     .btn-del-receita:hover { background: var(--accent2); color: #fff; }
 
+    .ing-row input, .ing-row select,
+    .passo-row input, .passo-row textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 12px 10px;
+      min-height: 46px;
+      font-size: 1rem;
+      font-family: var(--font-body);
+      outline: none;
+    }
+    .ing-row input:focus, .ing-row select:focus,
+    .passo-row input:focus, .passo-row textarea:focus { border-color: var(--accent); }
+    .btn-cancel, .btn-save { min-height: 48px; font-size: 1rem !important; }
+
+    /* ── FOTO ── */
+    .foto-box { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .foto-preview {
+      width: 180px; height: 130px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--bg) center/cover no-repeat;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 0.85rem;
+    }
+    .foto-preview.tem-foto { border-style: solid; color: transparent; }
+    .foto-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-foto {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 12px 18px;
+      min-height: 46px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn-foto:hover { border-color: var(--accent); }
+    .receita-foto {
+      display: none;
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .receita-foto.ok { display: block; }
+
+    /* ── PESQUISA ── */
+    .pesquisa { position: relative; margin-bottom: 24px; }
+    .pesquisa input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 14px 18px;
+      font-size: 1.05rem;
+      outline: none;
+    }
+    .pesquisa input:focus { border-color: var(--accent); }
+    .lista-pesquisa {
+      display: none;
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      max-height: 55vh;
+      overflow-y: auto;
+      z-index: 150;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .lista-pesquisa.open { display: block; }
+    .lista-item {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .lista-item:last-child { border-bottom: none; }
+    .lista-item:hover, .lista-item.active { background: var(--surface2); color: var(--accent); }
+    .lista-item small { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    .lista-vazia { padding: 14px 18px; color: var(--muted); }
+
+    @media (max-width: 640px) {
+      .ing-row { grid-template-columns: 1fr 90px 90px 46px; }
+      .passo-row { grid-template-columns: 1fr 46px; }
+      .passo-row textarea { grid-column: 1 / 2; }
+    }
+
     /* ── PRINT ── */
     @media print {
-      header, .pessoas-bar, .tabs, .btn-print, .btn-del-receita { display: none !important; }
+      header, .pessoas-bar, .pesquisa, .btn-print, .btn-del-receita { display: none !important; }
+      .receita-foto.ok { max-height: 260px; }
       body { background: #fff; color: #000; }
       .card { background: #f9f9f9; border: 1px solid #ddd; }
       .card-title { color: #b07000; }
@@ -459,8 +554,12 @@
     <span class="pessoas-hint">Ajusta e todos os ingredientes são recalculados automaticamente</span>
   </div>
 
-  <!-- Tabs de receitas -->
-  <div class="tabs" id="tabs"></div>
+  <!-- Pesquisa de receitas -->
+  <div class="pesquisa">
+    <input type="search" id="pesquisa" placeholder="🔍 Procurar receita…" autocomplete="off"
+           oninput="mostrarLista()" onfocus="mostrarLista()"/>
+    <div class="lista-pesquisa" id="listaPesquisa"></div>
+  </div>
 
   <!-- Conteúdo das receitas -->
   <div id="receitasContainer"></div>
@@ -487,9 +586,21 @@
     </div>
 
     <div class="form-group">
+      <label>Foto da receita</label>
+      <div class="foto-box">
+        <div class="foto-preview" id="fotoPreview">Sem foto</div>
+        <div class="foto-btns">
+          <button type="button" class="btn-foto" onclick="document.getElementById('fFoto').click()">🖼️ Escolher foto</button>
+          <button type="button" class="btn-foto" id="btnRemFoto" onclick="removerFoto()">✕ Remover foto</button>
+        </div>
+        <input type="file" id="fFoto" accept="image/*" style="display:none" onchange="escolherFoto(this)"/>
+      </div>
+    </div>
+
+    <div class="form-group">
       <label>Ingredientes</label>
       <div class="ing-row" style="font-size:0.75rem; color: var(--muted); padding-bottom:4px;">
-        <span>Ingrediente</span><span>Quantidade</span><span>Unidade</span><span></span>
+        <span>Ingrediente</span><span>Quantidade</span><span>Unidade (g / ml / un)</span><span></span>
       </div>
       <div id="ingsContainer"></div>
       <button class="btn-add-ing" onclick="addIngRow()">+ Adicionar ingrediente</button>
@@ -528,9 +639,9 @@ const RECEITAS_DEFAULT = [
       { nome: "Arroz agulha", qty: 4500, unidade: "g" },
       { nome: "Água a ferver", qty: 6750, unidade: "ml" },
       { nome: "Azeite", qty: 180, unidade: "ml" },
-      { nome: "Alho (dentes)", qty: 12, unidade: "" },
-      { nome: "Sal", qty: 5, unidade: "colh. sopa" },
-      { nome: "Folhas de louro", qty: 6, unidade: "" },
+      { nome: "Alho (dentes)", qty: 12, unidade: "un" },
+      { nome: "Sal", qty: 75, unidade: "g" },
+      { nome: "Folhas de louro", qty: 6, unidade: "un" },
     ],
     passos: [
       { titulo: "Lavar o arroz", desc: "Lavar em água fria corrente até sair completamente transparente (3–4 lavagens). Escorrer e repousar 10 min num passador." },
@@ -556,16 +667,16 @@ const RECEITAS_DEFAULT = [
     ingredientes: [
       { nome: "Frango (coxas e pernas)", qty: 18000, unidade: "g" },
       { nome: "Ervilhas (frescas ou congeladas)", qty: 4500, unidade: "g" },
-      { nome: "Cebola grande", qty: 30, unidade: "" },
-      { nome: "Alho (dentes)", qty: 60, unidade: "" },
+      { nome: "Cebola grande", qty: 30, unidade: "un" },
+      { nome: "Alho (dentes)", qty: 60, unidade: "un" },
       { nome: "Tomate maduro / polpa", qty: 4500, unidade: "g" },
       { nome: "Azeite", qty: 1200, unidade: "ml" },
       { nome: "Vinho branco", qty: 2250, unidade: "ml" },
       { nome: "Água ou caldo de frango", qty: 3000, unidade: "ml" },
-      { nome: "Folhas de louro", qty: 30, unidade: "" },
+      { nome: "Folhas de louro", qty: 30, unidade: "un" },
       { nome: "Salsa fresca", qty: 300, unidade: "g" },
-      { nome: "Sal", qty: 15, unidade: "colh. sopa" },
-      { nome: "Colorau (páprica doce)", qty: 15, unidade: "colh. chá" },
+      { nome: "Sal", qty: 225, unidade: "g" },
+      { nome: "Colorau (páprica doce)", qty: 75, unidade: "g" },
     ],
     passos: [
       { titulo: "Temperar o frango", desc: "Temperar com sal, pimenta e colorau. Esfregar bem em todos os pedaços. Marinar mínimo 1 hora — idealmente de véspera." },
@@ -590,10 +701,134 @@ const RECEITAS_DEFAULT = [
 let receitas = [];
 let receitaActiva = 0;
 
+// ── UNIDADES ────────────────────────────────────────────────────────────────
+// Só são aceites unidades contabilísticas: g, ml, un
+const UNIDADES = ['g', 'ml', 'un'];
+
+// Converte unidades antigas/livres para g / ml / un
+function normalizarIng(i) {
+  const u = (i.unidade || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
+  let qty = parseFloat(i.qty) || 0;
+  let unidade = 'un';
+  if (u === 'g' || u === 'gr' || u === 'grs' || u === 'gramas') unidade = 'g';
+  else if (u === 'kg' || u === 'kgs' || u === 'quilos') { unidade = 'g'; qty *= 1000; }
+  else if (u === 'ml' || u === 'mililitros') unidade = 'ml';
+  else if (u === 'cl') { unidade = 'ml'; qty *= 10; }
+  else if (u === 'dl') { unidade = 'ml'; qty *= 100; }
+  else if (u === 'l' || u === 'lt' || u === 'litros') { unidade = 'ml'; qty *= 1000; }
+  else if (u.startsWith('colh') && u.includes('sopa')) { unidade = 'g'; qty *= 15; }
+  else if (u.startsWith('colh') && (u.includes('chá') || u.includes('cha'))) { unidade = 'g'; qty *= 5; }
+  return { nome: i.nome, qty: Math.round(qty * 100) / 100, unidade };
+}
+
 function carregar() {
   const saved = localStorage.getItem('receitas_clube');
   receitas = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(RECEITAS_DEFAULT));
+  let mudou = false;
+  receitas.forEach(r => {
+    r.ingredientes = (r.ingredientes || []).map(i => {
+      const n = normalizarIng(i);
+      if (n.unidade !== i.unidade || n.qty !== i.qty) mudou = true;
+      return n;
+    });
+  });
+  if (mudou && saved) guardar();
   if (receitas.length > 0) receitaActiva = receitas[0].id;
+}
+
+// Escapar texto para HTML / atributos
+function esc(t) {
+  return String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── FOTOS (IndexedDB) ───────────────────────────────────────────────────────
+let _db = null;
+function abrirDB() {
+  if (_db) return Promise.resolve(_db);
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('receitas_clube_fotos', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('fotos');
+    req.onsuccess = () => { _db = req.result; res(_db); };
+    req.onerror = () => rej(req.error);
+  });
+}
+function fotoGet(id) {
+  return abrirDB().then(db => new Promise((res, rej) => {
+    const r = db.transaction('fotos').objectStore('fotos').get(String(id));
+    r.onsuccess = () => res(r.result || null);
+    r.onerror = () => rej(r.error);
+  }));
+}
+function fotoPut(id, dataUrl) {
+  return abrirDB().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('fotos', 'readwrite');
+    tx.objectStore('fotos').put(dataUrl, String(id));
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  }));
+}
+function fotoDel(id) {
+  return abrirDB().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('fotos', 'readwrite');
+    tx.objectStore('fotos').delete(String(id));
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  }));
+}
+
+// Reduz a imagem (máx. 1200 px, JPEG) para ocupar pouco espaço
+function reduzirImagem(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 1200;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (w > max || h > max) {
+        const f = Math.min(max / w, max / h);
+        w = Math.round(w * f); h = Math.round(h * f);
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Imagem inválida')); };
+    img.src = url;
+  });
+}
+
+// Estado da foto no formulário: undefined = sem alteração, null = remover, string = nova foto
+let fotoForm = undefined;
+
+function mostrarPreview(dataUrl) {
+  const p = document.getElementById('fotoPreview');
+  if (dataUrl) {
+    p.style.backgroundImage = `url("${dataUrl}")`;
+    p.classList.add('tem-foto');
+    p.textContent = '';
+    document.getElementById('btnRemFoto').style.display = '';
+  } else {
+    p.style.backgroundImage = '';
+    p.classList.remove('tem-foto');
+    p.textContent = 'Sem foto';
+    document.getElementById('btnRemFoto').style.display = 'none';
+  }
+}
+
+function escolherFoto(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  reduzirImagem(file)
+    .then(dataUrl => { fotoForm = dataUrl; mostrarPreview(dataUrl); })
+    .catch(() => alert('Não foi possível ler essa imagem.'));
+}
+
+function removerFoto() {
+  fotoForm = null;
+  mostrarPreview(null);
 }
 
 function guardar() {
@@ -602,26 +837,55 @@ function guardar() {
 
 // ── RENDER ──────────────────────────────────────────────────────────────────
 function render() {
-  renderTabs();
+  renderPesquisa();
   renderReceitas();
 }
 
-function renderTabs() {
-  const tabs = document.getElementById('tabs');
-  tabs.innerHTML = '';
-  receitas.forEach(r => {
-    const t = document.createElement('button');
-    t.className = 'tab' + (r.id === receitaActiva ? ' active' : '');
-    t.textContent = r.nome;
-    t.onclick = () => { receitaActiva = r.id; render(); };
-    tabs.appendChild(t);
-  });
-  const nova = document.createElement('button');
-  nova.className = 'tab tab-nova';
-  nova.textContent = '+ Nova Receita';
-  nova.onclick = abrirModal;
-  tabs.appendChild(nova);
+// ── PESQUISA ────────────────────────────────────────────────────────────────
+function semAcentos(t) {
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
+
+function renderPesquisa() {
+  document.getElementById('pesquisa').placeholder =
+    `🔍 Procurar receita… (${receitas.length} receita${receitas.length === 1 ? '' : 's'})`;
+}
+
+function mostrarLista() {
+  const termo = semAcentos(document.getElementById('pesquisa').value.trim());
+  const lista = document.getElementById('listaPesquisa');
+  const res = receitas
+    .filter(r => !termo || semAcentos(r.nome).includes(termo) || semAcentos(r.desc).includes(termo))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+  lista.innerHTML = res.length
+    ? res.map(r => `<div class="lista-item${r.id === receitaActiva ? ' active' : ''}" data-id="${r.id}">
+        ${esc(r.nome)}${r.desc ? `<small>${esc(r.desc)}</small>` : ''}</div>`).join('')
+    : '<div class="lista-vazia">Nenhuma receita encontrada.</div>';
+  lista.classList.add('open');
+}
+
+function fecharLista() {
+  document.getElementById('listaPesquisa').classList.remove('open');
+}
+
+function escolherReceita(id) {
+  receitaActiva = id;
+  document.getElementById('pesquisa').value = '';
+  document.getElementById('pesquisa').blur();
+  fecharLista();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('listaPesquisa').addEventListener('click', e => {
+  const item = e.target.closest('.lista-item');
+  if (item) escolherReceita(Number(item.dataset.id));
+});
+
+// Fechar a lista ao tocar fora dela
+document.addEventListener('click', e => {
+  if (!e.target.closest('.pesquisa')) fecharLista();
+});
 
 function renderReceitas() {
   const container = document.getElementById('receitasContainer');
@@ -630,11 +894,13 @@ function renderReceitas() {
     container.innerHTML = `<div class="empty"><div class="empty-icon">🍳</div><h3>Ainda não há receitas</h3><p>Clica em "+ Nova Receita" para começar.</p></div>`;
     return;
   }
-  receitas.forEach(r => {
+  let r = receitas.find(x => x.id === receitaActiva);
+  if (!r) { r = receitas[0]; receitaActiva = r.id; }
+  {
     const pessoas = parseInt(document.getElementById('numPessoas').value) || 1;
     const factor = pessoas / r.doses;
     const div = document.createElement('div');
-    div.className = 'receita-view' + (r.id === receitaActiva ? ' active' : '');
+    div.className = 'receita-view active';
 
     // Totais de ingredientes principais (peso total)
     const totalKg = r.ingredientes
@@ -644,13 +910,15 @@ function renderReceitas() {
     div.innerHTML = `
       <div class="receita-header">
         <div>
-          <div class="receita-titulo">${r.nome}<small>${r.desc}</small></div>
+          <div class="receita-titulo">${esc(r.nome)}<small>${esc(r.desc)}</small></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-del-receita" onclick="editarReceita(${r.id})">✏️ Editar</button>
           <button class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
         </div>
       </div>
+
+      <img class="receita-foto" id="fotoView" alt="Foto da receita"/>
 
       ${totalKg > 0 ? `
       <div class="totais">
@@ -679,7 +947,7 @@ function renderReceitas() {
             ${r.ingredientes.map(i => {
               const val = i.qty * factor;
               const fmt = formatarQty(val, i.unidade);
-              return `<li><span class="ing-nome">${i.nome}</span><span class="ing-qty">${fmt}</span></li>`;
+              return `<li><span class="ing-nome">${esc(i.nome)}</span><span class="ing-qty">${fmt}</span></li>`;
             }).join('')}
           </ul>
         </div>
@@ -692,8 +960,8 @@ function renderReceitas() {
                 <li class="passo">
                   <div class="passo-num"></div>
                   <div>
-                    <div class="passo-titulo">${p.titulo}</div>
-                    <div class="passo-desc">${p.desc}</div>
+                    <div class="passo-titulo">${esc(p.titulo)}</div>
+                    <div class="passo-desc">${esc(p.desc)}</div>
                   </div>
                 </li>`).join('')}
             </ol>
@@ -703,26 +971,34 @@ function renderReceitas() {
           <div class="card">
             <div class="card-title">💡 Dicas para o sucesso</div>
             <ul class="dicas-list">
-              ${r.dicas.map(d => `<li class="dica"><span class="dica-icon">▸</span>${d}</li>`).join('')}
+              ${r.dicas.map(d => `<li class="dica"><span class="dica-icon">▸</span>${esc(d)}</li>`).join('')}
             </ul>
           </div>` : ''}
         </div>
       </div>
     `;
     container.appendChild(div);
-  });
+
+    // Carregar a foto (se existir)
+    const idFoto = r.id;
+    fotoGet(idFoto).then(dataUrl => {
+      const img = document.getElementById('fotoView');
+      if (img && dataUrl && receitaActiva === idFoto) { img.src = dataUrl; img.classList.add('ok'); }
+    }).catch(() => {});
+  }
 }
 
 function formatarQty(val, unidade) {
-  if (!unidade) {
-    return Math.round(val) + '';
+  if (!unidade || unidade === 'un') {
+    const v = val < 10 ? Math.round(val * 10) / 10 : Math.round(val);
+    return String(v).replace('.', ',') + ' un';
   }
   if (unidade === 'g') {
-    if (val >= 1000) return (val/1000).toFixed(2).replace(/\.?0+$/, '') + ' kg';
+    if (val >= 1000) return (val/1000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' kg';
     return Math.round(val) + ' g';
   }
   if (unidade === 'ml') {
-    if (val >= 1000) return (val/1000).toFixed(2).replace(/\.?0+$/, '') + ' L';
+    if (val >= 1000) return (val/1000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' L';
     return Math.round(val) + ' ml';
   }
   return val.toFixed(1).replace(/\.0$/, '') + ' ' + unidade;
@@ -753,6 +1029,8 @@ function abrirModal(id) {
   document.getElementById('passosContainer').innerHTML = '';
   addIngRow(); addIngRow(); addIngRow();
   addPassoRow(); addPassoRow();
+  fotoForm = undefined;
+  mostrarPreview(null);
   document.getElementById('overlay').classList.add('open');
 }
 
@@ -769,6 +1047,9 @@ function editarReceita(id) {
   document.getElementById('passosContainer').innerHTML = '';
   r.ingredientes.forEach(i => addIngRow(i.nome, i.qty, i.unidade));
   r.passos.forEach(p => addPassoRow(p.titulo, p.desc));
+  fotoForm = undefined;
+  mostrarPreview(null);
+  fotoGet(id).then(dataUrl => { if (fotoForm === undefined) mostrarPreview(dataUrl); }).catch(() => {});
   document.getElementById('overlay').classList.add('open');
 }
 
@@ -776,13 +1057,18 @@ function fecharModal() {
   document.getElementById('overlay').classList.remove('open');
 }
 
-function addIngRow(nome='', qty='', unidade='') {
+function addIngRow(nome='', qty='', unidade='g') {
+  if (!UNIDADES.includes(unidade)) unidade = 'g';
   const div = document.createElement('div');
   div.className = 'ing-row';
   div.innerHTML = `
-    <input type="text" placeholder="Nome do ingrediente" value="${nome}"/>
-    <input type="number" placeholder="Qtd" value="${qty}" min="0" step="any"/>
-    <input type="text" placeholder="g / ml / …" value="${unidade}"/>
+    <input type="text" placeholder="Nome do ingrediente" value="${esc(nome)}"/>
+    <input type="number" inputmode="decimal" placeholder="Qtd" value="${esc(qty)}" min="0" step="any"/>
+    <select>
+      <option value="g"${unidade === 'g' ? ' selected' : ''}>g (gramas)</option>
+      <option value="ml"${unidade === 'ml' ? ' selected' : ''}>ml (mililitros)</option>
+      <option value="un"${unidade === 'un' ? ' selected' : ''}>un (unidades)</option>
+    </select>
     <button class="btn-rem" onclick="this.parentElement.remove()">×</button>
   `;
   document.getElementById('ingsContainer').appendChild(div);
@@ -792,8 +1078,8 @@ function addPassoRow(titulo='', desc='') {
   const div = document.createElement('div');
   div.className = 'passo-row';
   div.innerHTML = `
-    <input type="text" placeholder="Título" value="${titulo}"/>
-    <textarea placeholder="Descrição do passo…" rows="2">${desc}</textarea>
+    <input type="text" placeholder="Título" value="${esc(titulo)}"/>
+    <textarea placeholder="Descrição do passo…" rows="2">${esc(desc)}</textarea>
     <button class="btn-rem" onclick="this.parentElement.remove()">×</button>
   `;
   document.getElementById('passosContainer').appendChild(div);
@@ -806,7 +1092,7 @@ function guardarReceita() {
 
   const ings = [...document.querySelectorAll('#ingsContainer .ing-row')].map(row => {
     const inputs = row.querySelectorAll('input');
-    return { nome: inputs[0].value.trim(), qty: parseFloat(inputs[1].value) || 0, unidade: inputs[2].value.trim() };
+    return { nome: inputs[0].value.trim(), qty: parseFloat(inputs[1].value) || 0, unidade: row.querySelector('select').value };
   }).filter(i => i.nome);
 
   const passos = [...document.querySelectorAll('#passosContainer .passo-row')].map(row => {
@@ -815,20 +1101,33 @@ function guardarReceita() {
 
   const dicas = document.getElementById('fDicas').value.split('\n').map(d=>d.trim()).filter(Boolean);
 
+  if (ings.some(i => i.qty <= 0)) {
+    alert('Há ingredientes sem quantidade. Preenche a quantidade (em g, ml ou un).');
+    return;
+  }
+
   const editId = document.getElementById('editId').value;
+  let idGuardado;
   if (editId) {
     const idx = receitas.findIndex(r => r.id == editId);
     receitas[idx] = { id: parseInt(editId), nome, desc: document.getElementById('fDesc').value.trim(), doses, ingredientes: ings, passos, dicas };
     receitaActiva = parseInt(editId);
+    idGuardado = parseInt(editId);
   } else {
     const newId = Date.now();
+    idGuardado = newId;
     receitas.push({ id: newId, nome, desc: document.getElementById('fDesc').value.trim(), doses, ingredientes: ings, passos, dicas });
     receitaActiva = newId;
   }
 
   guardar();
-  fecharModal();
-  render();
+
+  // Guardar / remover a foto
+  let p = Promise.resolve();
+  if (typeof fotoForm === 'string') p = fotoPut(idGuardado, fotoForm);
+  else if (fotoForm === null) p = fotoDel(idGuardado);
+  p.catch(() => alert('A receita foi guardada, mas não foi possível guardar a foto.'))
+   .finally(() => { fecharModal(); render(); });
 }
 
 // Fechar overlay ao clicar fora
