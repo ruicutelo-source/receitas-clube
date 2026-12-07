@@ -279,6 +279,21 @@
       flex-wrap: wrap;
     }
     .total-item { text-align: center; }
+    .tempos-form { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    .tempo-campo { display: flex; flex-direction: column; gap: 6px; }
+    .tempo-campo span { font-size: 0.8rem; color: var(--muted); }
+    .tempo-campo input { width: 140px !important; text-align: center; font-size: 1.15rem !important; }
+    .tempo-total {
+      min-width: 140px; min-height: 46px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface2);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 1.15rem;
+      padding: 0 14px;
+    }
     .total-val { font-family: var(--font-head); font-size: 1.6rem; color: var(--accent); font-weight: bold; }
     .total-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
 
@@ -601,6 +616,21 @@
     <div class="form-group">
       <label>Doses base (para quantas pessoas são as quantidades abaixo?)</label>
       <input type="number" id="fDoses" value="4" min="1" inputmode="numeric" style="width:140px; text-align:center; font-size:1.15rem;"/>
+    </div>
+
+    <div class="form-group">
+      <label>Tempos (em minutos)</label>
+      <div class="tempos-form">
+        <div class="tempo-campo"><span>⏱️ Preparação</span>
+          <input type="number" id="fTPrep" min="0" step="1" inputmode="numeric" placeholder="0" oninput="atualizarTotalTempo()"/>
+        </div>
+        <div class="tempo-campo"><span>🔥 Cozedura</span>
+          <input type="number" id="fTCoz" min="0" step="1" inputmode="numeric" placeholder="0" oninput="atualizarTotalTempo()"/>
+        </div>
+        <div class="tempo-campo"><span>🕒 Tempo total</span>
+          <div class="tempo-total" id="fTTotal">—</div>
+        </div>
+      </div>
     </div>
 
     <div class="form-group">
@@ -940,6 +970,22 @@ function renderReceitas() {
 
       <img class="receita-foto" id="fotoView" alt="Foto da receita"/>
 
+      ${(r.tPrep || r.tCoz) ? `
+      <div class="totais">
+        <div class="total-item">
+          <div class="total-val">${fmtTempo(r.tPrep)}</div>
+          <div class="total-label">⏱️ Preparação</div>
+        </div>
+        <div class="total-item">
+          <div class="total-val">${fmtTempo(r.tCoz)}</div>
+          <div class="total-label">🔥 Cozedura</div>
+        </div>
+        <div class="total-item">
+          <div class="total-val">${fmtTempo((r.tPrep || 0) + (r.tCoz || 0))}</div>
+          <div class="total-label">🕒 Tempo total</div>
+        </div>
+      </div>` : ''}
+
       ${totalKg > 0 ? `
       <div class="totais">
         <div class="total-item">
@@ -1008,6 +1054,24 @@ function renderReceitas() {
   }
 }
 
+// ── TEMPOS ──────────────────────────────────────────────────────────────────
+function fmtTempo(min) {
+  min = Math.round(Number(min) || 0);
+  if (min <= 0) return '—';
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+function lerMinutos(id) {
+  const v = parseInt(document.getElementById(id).value);
+  return v > 0 ? v : 0;
+}
+
+function atualizarTotalTempo() {
+  document.getElementById('fTTotal').textContent = fmtTempo(lerMinutos('fTPrep') + lerMinutos('fTCoz'));
+}
+
 function formatarQty(val, unidade) {
   if (unidade === 'qb') return 'q.b.';
   if (!unidade || unidade === 'un') {
@@ -1045,6 +1109,9 @@ function abrirModal(id) {
   document.getElementById('fNome').value = '';
   document.getElementById('fDesc').value = '';
   document.getElementById('fDoses').value = 4;
+  document.getElementById('fTPrep').value = '';
+  document.getElementById('fTCoz').value = '';
+  atualizarTotalTempo();
   document.getElementById('fDicas').value = '';
   document.getElementById('ingsContainer').innerHTML = '';
   document.getElementById('passosContainer').innerHTML = '';
@@ -1064,6 +1131,9 @@ function editarReceita(id) {
   document.getElementById('fNome').value = r.nome;
   document.getElementById('fDesc').value = r.desc;
   document.getElementById('fDoses').value = r.doses;
+  document.getElementById('fTPrep').value = r.tPrep || '';
+  document.getElementById('fTCoz').value = r.tCoz || '';
+  atualizarTotalTempo();
   document.getElementById('fDicas').value = r.dicas.join('\n');
   document.getElementById('ingsContainer').innerHTML = '';
   document.getElementById('passosContainer').innerHTML = '';
@@ -1164,6 +1234,8 @@ function importarReceitas(input) {
           nome: String(r.nome || 'Sem nome'),
           desc: String(r.desc || ''),
           doses: parseInt(r.doses) || 1,
+          tPrep: Math.max(0, parseInt(r.tPrep) || 0),
+          tCoz: Math.max(0, parseInt(r.tCoz) || 0),
           ingredientes: (r.ingredientes || []).map(normalizarIng),
           passos: (r.passos || []).map(p => ({ titulo: String(p.titulo || ''), desc: String(p.desc || '') })),
           dicas: (r.dicas || []).map(String)
@@ -1233,6 +1305,8 @@ function guardarReceita() {
   const nome = document.getElementById('fNome').value.trim();
   if (!nome) { alert('Indica o nome da receita.'); return; }
   const doses = parseInt(document.getElementById('fDoses').value) || 4;
+  const tPrep = lerMinutos('fTPrep');
+  const tCoz = lerMinutos('fTCoz');
 
   const ings = [...document.querySelectorAll('#ingsContainer .ing-row')].map(row => {
     const inputs = row.querySelectorAll('input');
@@ -1255,13 +1329,13 @@ function guardarReceita() {
   let idGuardado;
   if (editId) {
     const idx = receitas.findIndex(r => r.id == editId);
-    receitas[idx] = { id: parseInt(editId), nome, desc: document.getElementById('fDesc').value.trim(), doses, ingredientes: ings, passos, dicas };
+    receitas[idx] = { id: parseInt(editId), nome, desc: document.getElementById('fDesc').value.trim(), doses, tPrep, tCoz, ingredientes: ings, passos, dicas };
     receitaActiva = parseInt(editId);
     idGuardado = parseInt(editId);
   } else {
     const newId = Date.now();
     idGuardado = newId;
-    receitas.push({ id: newId, nome, desc: document.getElementById('fDesc').value.trim(), doses, ingredientes: ings, passos, dicas });
+    receitas.push({ id: newId, nome, desc: document.getElementById('fDesc').value.trim(), doses, tPrep, tCoz, ingredientes: ings, passos, dicas });
     receitaActiva = newId;
   }
 
