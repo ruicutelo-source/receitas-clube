@@ -338,7 +338,7 @@
 
     .ing-row {
       display: grid;
-      grid-template-columns: 1fr 130px 150px 46px;
+      grid-template-columns: 1fr 130px 195px 46px;
       gap: 8px;
       margin-bottom: 8px;
       align-items: center;
@@ -428,6 +428,7 @@
     .ing-row input:focus, .ing-row select:focus,
     .passo-row input:focus, .passo-row textarea:focus { border-color: var(--accent); }
     .btn-cancel, .btn-save { min-height: 48px; font-size: 1rem !important; }
+    .ing-row input:disabled { opacity: 0.4; }
 
     .btn-apagar {
       background: transparent;
@@ -599,7 +600,7 @@
     </div>
     <div class="form-group">
       <label>Doses base (para quantas pessoas são as quantidades abaixo?)</label>
-      <input type="number" id="fDoses" value="4" min="1"/>
+      <input type="number" id="fDoses" value="4" min="1" inputmode="numeric" style="width:140px; text-align:center; font-size:1.15rem;"/>
     </div>
 
     <div class="form-group">
@@ -617,7 +618,7 @@
     <div class="form-group">
       <label>Ingredientes</label>
       <div class="ing-row" style="font-size:0.75rem; color: var(--muted); padding-bottom:4px;">
-        <span>Ingrediente</span><span>Quantidade</span><span>Unidade (g / ml / un)</span><span></span>
+        <span>Ingrediente</span><span>Quantidade</span><span>Unidade (g / ml / un / q.b.)</span><span></span>
       </div>
       <div id="ingsContainer"></div>
       <button class="btn-add-ing" onclick="addIngRow()">+ Adicionar ingrediente</button>
@@ -720,15 +721,16 @@ let receitas = [];
 let receitaActiva = 0;
 
 // ── UNIDADES ────────────────────────────────────────────────────────────────
-// Só são aceites unidades contabilísticas: g, ml, un
-const UNIDADES = ['g', 'ml', 'un'];
+// Unidades aceites: g, ml, un e q.b. (quanto baste — sem quantidade)
+const UNIDADES = ['g', 'ml', 'un', 'qb'];
 
 // Converte unidades antigas/livres para g / ml / un
 function normalizarIng(i) {
   const u = (i.unidade || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
   let qty = parseFloat(i.qty) || 0;
   let unidade = 'un';
-  if (u === 'g' || u === 'gr' || u === 'grs' || u === 'gramas') unidade = 'g';
+  if (u === 'qb' || u === 'q.b.' || u === 'q.b' || u === 'quanto baste') { unidade = 'qb'; qty = 0; }
+  else if (u === 'g' || u === 'gr' || u === 'grs' || u === 'gramas') unidade = 'g';
   else if (u === 'kg' || u === 'kgs' || u === 'quilos') { unidade = 'g'; qty *= 1000; }
   else if (u === 'ml' || u === 'mililitros') unidade = 'ml';
   else if (u === 'cl') { unidade = 'ml'; qty *= 10; }
@@ -1007,6 +1009,7 @@ function renderReceitas() {
 }
 
 function formatarQty(val, unidade) {
+  if (unidade === 'qb') return 'q.b.';
   if (!unidade || unidade === 'un') {
     const v = val < 10 ? Math.round(val * 10) / 10 : Math.round(val);
     return String(v).replace('.', ',') + ' un';
@@ -1184,17 +1187,31 @@ function importarReceitas(input) {
   leitor.readAsText(file);
 }
 
+// Com q.b. não há quantidade: o campo fica bloqueado
+function mudarUnidade(sel) {
+  const qtd = sel.parentElement.querySelectorAll('input')[1];
+  if (sel.value === 'qb') {
+    qtd.value = '';
+    qtd.placeholder = '—';
+    qtd.disabled = true;
+  } else {
+    qtd.disabled = false;
+    qtd.placeholder = 'Qtd';
+  }
+}
+
 function addIngRow(nome='', qty='', unidade='g') {
   if (!UNIDADES.includes(unidade)) unidade = 'g';
   const div = document.createElement('div');
   div.className = 'ing-row';
   div.innerHTML = `
     <input type="text" placeholder="Nome do ingrediente" value="${esc(nome)}"/>
-    <input type="number" inputmode="decimal" placeholder="Qtd" value="${esc(qty)}" min="0" step="any"/>
-    <select>
+    <input type="number" inputmode="decimal" placeholder="${unidade === 'qb' ? '—' : 'Qtd'}" value="${unidade === 'qb' ? '' : esc(qty)}" min="0" step="any"${unidade === 'qb' ? ' disabled' : ''}/>
+    <select onchange="mudarUnidade(this)">
       <option value="g"${unidade === 'g' ? ' selected' : ''}>g (gramas)</option>
       <option value="ml"${unidade === 'ml' ? ' selected' : ''}>ml (mililitros)</option>
       <option value="un"${unidade === 'un' ? ' selected' : ''}>un (unidades)</option>
+      <option value="qb"${unidade === 'qb' ? ' selected' : ''}>q.b. (quanto baste)</option>
     </select>
     <button class="btn-rem" onclick="this.parentElement.remove()">×</button>
   `;
@@ -1228,8 +1245,9 @@ function guardarReceita() {
 
   const dicas = document.getElementById('fDicas').value.split('\n').map(d=>d.trim()).filter(Boolean);
 
-  if (ings.some(i => i.qty <= 0)) {
-    alert('Há ingredientes sem quantidade. Preenche a quantidade (em g, ml ou un).');
+  ings.forEach(i => { if (i.unidade === 'qb') i.qty = 0; });
+  if (ings.some(i => i.unidade !== 'qb' && i.qty <= 0)) {
+    alert('Há ingredientes sem quantidade. Preenche a quantidade (em g, ml ou un) ou escolhe q.b.');
     return;
   }
 
