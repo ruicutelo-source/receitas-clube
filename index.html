@@ -56,7 +56,7 @@
     }
     .logo span { color: var(--muted); font-size: 0.85rem; display: block; font-family: var(--font-body); letter-spacing: 0; }
 
-    .header-actions { display: flex; gap: 10px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
     .btn-icon {
       background: var(--surface2);
       border: 1px solid var(--border);
@@ -378,6 +378,7 @@
       display: flex;
       gap: 10px;
       justify-content: flex-end;
+      flex-wrap: wrap;
       margin-top: 24px;
     }
     .btn-cancel {
@@ -427,6 +428,19 @@
     .ing-row input:focus, .ing-row select:focus,
     .passo-row input:focus, .passo-row textarea:focus { border-color: var(--accent); }
     .btn-cancel, .btn-save { min-height: 48px; font-size: 1rem !important; }
+
+    .btn-apagar {
+      background: transparent;
+      border: 1px solid var(--accent2);
+      color: var(--accent2);
+      border-radius: 8px;
+      padding: 10px 20px;
+      min-height: 48px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-right: auto;
+    }
+    .btn-apagar:hover { background: var(--accent2); color: #fff; }
 
     /* ── FOTO ── */
     .foto-box { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
@@ -537,7 +551,10 @@
     <span>Calculador de doses por número de pessoas</span>
   </div>
   <div class="header-actions">
+    <button class="btn-icon" onclick="exportarReceitas()" title="Guardar uma cópia de segurança">💾 Exportar</button>
+    <button class="btn-icon" onclick="document.getElementById('fImportar').click()" title="Carregar uma cópia de segurança">📂 Importar</button>
     <button class="btn-icon" onclick="abrirModal()">+ Nova Receita</button>
+    <input type="file" id="fImportar" accept=".json,application/json" style="display:none" onchange="importarReceitas(this)"/>
   </div>
 </header>
 
@@ -621,6 +638,7 @@
     </div>
 
     <div class="modal-actions">
+      <button class="btn-apagar" id="btnApagar" onclick="apagarReceita()">🗑️ Apagar receita</button>
       <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
       <button class="btn-save" onclick="guardarReceita()">Guardar Receita</button>
     </div>
@@ -1031,6 +1049,7 @@ function abrirModal(id) {
   addPassoRow(); addPassoRow();
   fotoForm = undefined;
   mostrarPreview(null);
+  document.getElementById('btnApagar').style.display = 'none';
   document.getElementById('overlay').classList.add('open');
 }
 
@@ -1050,11 +1069,119 @@ function editarReceita(id) {
   fotoForm = undefined;
   mostrarPreview(null);
   fotoGet(id).then(dataUrl => { if (fotoForm === undefined) mostrarPreview(dataUrl); }).catch(() => {});
+  document.getElementById('btnApagar').style.display = '';
   document.getElementById('overlay').classList.add('open');
 }
 
 function fecharModal() {
   document.getElementById('overlay').classList.remove('open');
+}
+
+// ── APAGAR RECEITA ──────────────────────────────────────────────────────────
+function apagarReceita() {
+  const id = parseInt(document.getElementById('editId').value);
+  const r = receitas.find(x => x.id === id);
+  if (!r) return;
+  if (!confirm(`Apagar a receita "${r.nome}"?\n\nEsta ação não pode ser desfeita.`)) return;
+  receitas = receitas.filter(x => x.id !== id);
+  guardar();
+  fotoDel(id).catch(() => {});
+  receitaActiva = receitas.length ? receitas[0].id : 0;
+  fecharModal();
+  render();
+}
+
+// ── CÓPIA DE SEGURANÇA ──────────────────────────────────────────────────────
+function fotoTodas() {
+  return abrirDB().then(db => new Promise((res, rej) => {
+    const out = {};
+    const req = db.transaction('fotos').objectStore('fotos').openCursor();
+    req.onsuccess = () => {
+      const c = req.result;
+      if (c) { out[c.key] = c.value; c.continue(); } else res(out);
+    };
+    req.onerror = () => rej(req.error);
+  }));
+}
+
+async function exportarReceitas() {
+  try {
+    const todas = await fotoTodas();
+    const ids = new Set(receitas.map(r => String(r.id)));
+    const fotos = {};
+    Object.keys(todas).forEach(k => { if (ids.has(k)) fotos[k] = todas[k]; });
+    const dados = {
+      app: 'receitas-clube',
+      versao: 1,
+      exportado: new Date().toISOString(),
+      receitas,
+      fotos
+    };
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const nome = `receitas-clube_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+    const blob = new Blob([JSON.stringify(dados)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    alert(`Cópia de segurança criada: ${receitas.length} receita(s) e ${Object.keys(fotos).length} foto(s).\n\nO ficheiro "${nome}" ficou nas Transferências.`);
+  } catch (e) {
+    alert('Não foi possível exportar as receitas.');
+  }
+}
+
+function importarReceitas(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  const leitor = new FileReader();
+  leitor.onload = async () => {
+    let dados;
+    try { dados = JSON.parse(leitor.result); } catch (e) { dados = null; }
+    if (!dados || dados.app !== 'receitas-clube' || !Array.isArray(dados.receitas)) {
+      alert('Este ficheiro não é uma cópia de segurança do Receitas do Clube.');
+      return;
+    }
+    const existentes = new Set(receitas.map(r => r.id));
+    const novas = dados.receitas.filter(r => !existentes.has(r.id)).length;
+    const iguais = dados.receitas.length - novas;
+    const msg = `O ficheiro tem ${dados.receitas.length} receita(s).\n\n` +
+      `• ${novas} nova(s) serão acrescentadas\n` +
+      `• ${iguais} já existem e serão substituídas pela versão do ficheiro\n\n` +
+      `As outras receitas deste tablet não são apagadas.\n\nContinuar?`;
+    if (!confirm(msg)) return;
+    try {
+      dados.receitas.forEach(r => {
+        const limpa = {
+          id: Number(r.id),
+          nome: String(r.nome || 'Sem nome'),
+          desc: String(r.desc || ''),
+          doses: parseInt(r.doses) || 1,
+          ingredientes: (r.ingredientes || []).map(normalizarIng),
+          passos: (r.passos || []).map(p => ({ titulo: String(p.titulo || ''), desc: String(p.desc || '') })),
+          dicas: (r.dicas || []).map(String)
+        };
+        const idx = receitas.findIndex(x => x.id === limpa.id);
+        if (idx >= 0) receitas[idx] = limpa; else receitas.push(limpa);
+      });
+      guardar();
+      const fotos = dados.fotos || {};
+      for (const k of Object.keys(fotos)) {
+        if (typeof fotos[k] === 'string' && fotos[k].startsWith('data:image/')) await fotoPut(k, fotos[k]);
+      }
+      if (!receitas.some(r => r.id === receitaActiva) && receitas.length) receitaActiva = receitas[0].id;
+      render();
+      alert(`Importação concluída: ${novas} receita(s) nova(s), ${iguais} atualizada(s).`);
+    } catch (e) {
+      alert('Ocorreu um erro durante a importação.');
+      render();
+    }
+  };
+  leitor.readAsText(file);
 }
 
 function addIngRow(nome='', qty='', unidade='g') {

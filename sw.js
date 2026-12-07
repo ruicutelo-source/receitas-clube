@@ -1,5 +1,5 @@
 // Mudar a versão sempre que se publicar uma alteração à app
-const CACHE = 'receitas-clube-v2';
+const CACHE = 'receitas-clube-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
