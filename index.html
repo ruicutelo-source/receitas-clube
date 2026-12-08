@@ -531,10 +531,73 @@
     .lista-item small { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
     .lista-vazia { padding: 14px 18px; color: var(--muted); }
 
+    /* ── MENU ☰ (só no telemóvel) ── */
+    .btn-menu {
+      display: none;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      width: 48px; height: 44px;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    /* ── TELEMÓVEL ── */
     @media (max-width: 640px) {
-      .ing-row { grid-template-columns: 1fr 90px 90px 46px; }
-      .passo-row { grid-template-columns: 1fr 46px; }
-      .passo-row textarea { grid-column: 1 / 2; }
+      header { padding: 0 14px; height: 60px; }
+      .logo { font-size: 1.15rem; }
+      .logo span { display: none; }
+      .btn-menu { display: block; }
+      .header-actions {
+        display: none;
+        position: absolute;
+        top: 60px; right: 10px;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        background: var(--surface);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        padding: 8px;
+        gap: 6px;
+        min-width: 210px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      }
+      .header-actions.open { display: flex; }
+      .header-actions .btn-icon { font-size: 1rem; padding: 14px 16px; text-align: left; }
+
+      .container { padding: 16px 12px; }
+      .overlay { padding: 0; }
+      .modal { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; padding: 18px 14px; }
+
+      .cab-colunas { display: none !important; }
+
+      /* Ingrediente: nome numa linha; quantidade, unidade e ✕ na linha de baixo */
+      .ing-row {
+        grid-template-columns: 1fr 1fr 46px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .ing-row > :nth-child(1) { grid-column: 1 / -1; }
+
+      /* Passo: título e ✕ em cima; descrição por baixo */
+      .passo-row {
+        grid-template-columns: 1fr 46px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .passo-row > input { grid-column: 1; grid-row: 1; }
+      .passo-row > .btn-rem { grid-column: 2; grid-row: 1; }
+      .passo-row > textarea { grid-column: 1 / -1; grid-row: 2; }
+
+      .tempos-form { gap: 10px; }
+      .tempo-campo input { width: 100px !important; }
+      .tempo-total { min-width: 110px; }
+      .foto-preview { width: 150px; height: 170px; }
+      .modal-actions > button { flex: 1 1 auto; }
+      .btn-apagar { margin-right: 0; flex-basis: 100% !important; }
     }
 
     /* ── PRINT ── */
@@ -569,7 +632,8 @@
     🍽️ Receitas do Clube
     <span>Calculador de doses por número de pessoas</span>
   </div>
-  <div class="header-actions">
+  <button class="btn-menu" id="btnMenu" type="button" aria-label="Menu">☰</button>
+  <div class="header-actions" id="menuAcoes">
     <button class="btn-icon" onclick="exportarReceitas()" title="Guardar uma cópia de segurança">💾 Exportar</button>
     <button class="btn-icon" onclick="document.getElementById('fImportar').click()" title="Carregar uma cópia de segurança">📂 Importar</button>
     <button class="btn-icon" onclick="abrirModal()">+ Nova Receita</button>
@@ -650,7 +714,7 @@
 
     <div class="form-group">
       <label>Ingredientes</label>
-      <div class="ing-row" style="font-size:0.75rem; color: var(--muted); padding-bottom:4px;">
+      <div class="ing-row cab-colunas" style="font-size:0.75rem; color: var(--muted); padding-bottom:4px;">
         <span>Ingrediente</span><span>Quantidade</span><span>Unidade (g / ml / un / q.b.)</span><span></span>
       </div>
       <div id="ingsContainer"></div>
@@ -659,7 +723,7 @@
 
     <div class="form-group">
       <label>Passos de preparação</label>
-      <div class="passo-row" style="font-size:0.75rem; color: var(--muted); padding-bottom:4px;">
+      <div class="passo-row cab-colunas" style="font-size:0.75rem; color: var(--muted); padding-bottom:4px;">
         <span>Título do passo</span><span>Descrição</span><span></span>
       </div>
       <div id="passosContainer"></div>
@@ -1122,6 +1186,17 @@ function ligarBotaoRepetir(btn, delta) {
   btn.addEventListener('contextmenu', e => e.preventDefault());
 }
 ligarBotaoRepetir(document.getElementById('btnMenos'), -1);
+
+// Menu ☰ do telemóvel
+document.getElementById('btnMenu').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('menuAcoes').classList.toggle('open');
+});
+document.addEventListener('click', e => {
+  const menu = document.getElementById('menuAcoes');
+  if (!menu.classList.contains('open')) return;
+  if (!e.target.closest('#menuAcoes') || e.target.closest('button')) menu.classList.remove('open');
+});
 ligarBotaoRepetir(document.getElementById('btnMais'), +1);
 
 function recalcular() {
